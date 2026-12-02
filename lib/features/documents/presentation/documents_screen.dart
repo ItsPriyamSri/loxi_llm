@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'documents_notifier.dart';
 
@@ -18,7 +19,17 @@ class DocumentsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: const Text('Import'),
-        onPressed: () => notifier.pickAndIngest(),
+        onPressed: () async {
+          try {
+            await notifier.pickAndIngest();
+          } on PlatformException catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Could not open the file picker: ${e.message}')),
+              );
+            }
+          }
+        },
       ),
       body: docsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
