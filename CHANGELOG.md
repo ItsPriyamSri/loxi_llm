@@ -24,6 +24,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Chat reaches the first token faster on Android. The engine uses the ARM CPU instructions the phone supports, and a follow-up turn reuses the part of the conversation it already read ([#108](https://github.com/LucknowAI/loki_llm/issues/108))
 - Stopping a download no longer marks the model as a failed download. A download cut off by closing the app, or one that failed, shows as available again on the next launch, and downloading again resumes from the partial file ([#115](https://github.com/LucknowAI/loki_llm/issues/115))
 - RAG answers use the added documents again. Embedding no longer fails on every chunk, it waits for the embedding model to load, chunks are read in full instead of cut at 64 tokens, and a failed import no longer leaves a document without vectors ([#114](https://github.com/LucknowAI/loki_llm/issues/114))
+- Picking an image, document, or model file no longer restarts the app on Android when a model is loaded. A short foreground service keeps the app alive while the system picker is open ([#117](https://github.com/LucknowAI/loki_llm/issues/117))
 - Download progress and speed update four times a second instead of on every network chunk, so the Models screen no longer saves and rebuilds constantly during a download ([#116](https://github.com/LucknowAI/loki_llm/issues/116))
 
 ## [1.2.0] — 2026-09-16
