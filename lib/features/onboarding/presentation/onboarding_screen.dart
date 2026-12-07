@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/platform/haptics.dart';
 import '../../../core/providers/shared_preferences_provider.dart';
 import '../../../core/theme/prism_relay.dart';
-import '../../../core/widgets/prism_art.dart';
+import '../../../core/widgets/prism_hero.dart';
 import '../../../core/widgets/prism_icon.dart';
 
 /// The welcome page. One screen, one action — the app asks nothing before
@@ -132,27 +132,28 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final artSize = (constraints.maxHeight * .68)
-                            .clamp(170.0, 290.0);
-                        return Center(
-                          child: _rise(
-                            _artWindow,
-                            ExcludeSemantics(
-                              child: PrismArt(
-                                artwork: PrismArtwork.relay,
-                                size: artSize,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                  // Art, copy and button sit together as one block, a little
+                  // above centre, so the button is not pinned to the bottom.
+                  const Spacer(flex: 2),
+                  Builder(builder: (context) {
+                    final artSize = (MediaQuery.sizeOf(context).height * .34)
+                        .clamp(220.0, 300.0);
+                    return _rise(
+                      _artWindow,
+                      ExcludeSemantics(
+                        child: Image.asset(
+                          kChipArt,
+                          width: artSize,
+                          height: artSize,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 12),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(28, 0, 28, 18),
+                    padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -235,6 +236,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
                       ),
                     ),
                   ),
+                  const Spacer(flex: 3),
                 ],
               ),
             ),

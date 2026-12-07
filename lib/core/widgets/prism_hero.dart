@@ -33,7 +33,7 @@ class PrismHero extends StatelessWidget {
     this.actionLabel,
     this.actionGlyph,
     this.onAction,
-    this.artwork = PrismArtwork.relay,
+    this.artwork = PrismArtwork.document,
     this.artImageAsset,
     this.cornerActionLabel,
     this.cornerActionGlyph,
