@@ -160,6 +160,47 @@ void main() {
       expect(find.byTooltip('Read aloud'), findsNothing);
     });
 
+    testWidgets('Stop tapped just after the reply ends does not stick',
+        (tester) async {
+      final backend = _HoldBackend();
+      final container = await openContainer(backend: backend, loaded: _phi3);
+      final id = container
+          .read(conversationListNotifierProvider.notifier)
+          .createConversation();
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(home: ConversationScreen(conversationId: id)),
+      ));
+      await tester.pumpAndSettle();
+
+      Future<void> send(String text) async {
+        await tester.enterText(find.byType(TextField), text);
+        await tester.pump();
+        await tester.tap(find.byTooltip('Send message'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await send('first');
+      // The reply ends before the next frame, so the Stop button on screen is
+      // stale when it is tapped and the notifier's stop() does nothing.
+      await tester.runAsync(() async {
+        await container.read(chatNotifierProvider(id).notifier).stop();
+        await _idleChat(container, id);
+      });
+      await tester.tap(find.byTooltip('Stop generating'));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+
+      backend._gate = Completer<void>();
+      await send('second');
+      expect(find.byTooltip('Stop generating'), findsOneWidget);
+      expect(find.byTooltip('Stopping generation'), findsNothing);
+      await tester.tap(find.byTooltip('Stop generating'));
+      await tester.runAsync(() => _idleChat(container, id));
+      await tester.pumpAndSettle();
+    });
+
     test('send stores the answering model when generation fails', () async {
       final container = await openContainer(backend: _ErrorBackend());
       final id = container
@@ -292,7 +333,7 @@ final class _ErrorBackend extends InferenceBackend {
 }
 
 final class _HoldBackend extends InferenceBackend {
-  final _gate = Completer<void>();
+  var _gate = Completer<void>();
 
   @override
   bool get isLoaded => true;

@@ -454,15 +454,22 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     if (_stopRequested) return;
     Haptics.tap();
     setState(() => _stopRequested = true);
+    final chatProvider = chatNotifierProvider(widget.conversationId);
     try {
       await Future.wait([
-        ref.read(chatNotifierProvider(widget.conversationId).notifier).stop(),
+        ref.read(chatProvider.notifier).stop(),
         if (_speakingMessageId != null) _stopReadAloud(),
       ]);
     } catch (_) {
       if (!mounted) return;
       setState(() => _stopRequested = false);
       _showSnack('Could not stop generation.');
+      return;
+    }
+    // A tap that lands just after the reply ended finds nothing to stop, and
+    // no streaming-to-idle change will come to clear the flag.
+    if (mounted && ref.read(chatProvider).valueOrNull?.isStreaming != true) {
+      setState(() => _stopRequested = false);
     }
   }
 
