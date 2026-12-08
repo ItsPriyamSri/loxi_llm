@@ -107,70 +107,70 @@ class MessageBubble extends StatelessWidget {
           ),
           boxShadow: PrismRelay.hairline,
         ),
-        child: IntrinsicWidth(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (imagePath != null) ...[
-                ImageAttachmentThumbnail(path: imagePath!, size: 200),
-                const SizedBox(height: 8),
-              ],
-              if (child != null || (content?.isNotEmpty ?? false))
-                child ??
-                    ChatMarkdownText(
-                      content!,
-                      style: const TextStyle(
-                          color: PrismRelay.ink, fontSize: 15, height: 1.5),
-                      isStreaming: isStreaming,
-                    ),
-              if (showFooter) ...[
-                const SizedBox(height: 4),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    if (speedLabel != null)
-                      _MetricChip(
-                        glyph: PrismGlyph.speed,
-                        label: speedLabel!,
-                      ),
-                    if (timeLabel != null)
-                      _MetricChip(
-                        glyph: PrismGlyph.clock,
-                        label: timeLabel!,
-                      ),
-                    const Spacer(),
-                    if (onCopy != null)
-                      _ActionIcon(
-                        icon: PrismGlyph.copy,
-                        tooltip: 'Copy message',
-                        onPressed: onCopy!,
-                      ),
-                    if (onReadAloud != null)
-                      _ActionIcon(
-                        icon: isPaused
-                            ? PrismGlyph.play
-                            : isSpeaking
-                                ? PrismGlyph.pause
-                                : PrismGlyph.audio,
-                        tooltip: isPaused
-                            ? 'Resume reading'
-                            : isSpeaking
-                                ? 'Pause reading'
-                                : 'Read aloud',
-                        onPressed: onReadAloud!,
-                      ),
-                    if (onStopReadAloud != null)
-                      _ActionIcon(
-                        icon: PrismGlyph.stop,
-                        tooltip: 'Stop reading',
-                        onPressed: onStopReadAloud!,
-                      ),
-                  ],
-                ),
-              ],
+        // No IntrinsicWidth here: it measures the markdown at unbounded
+        // width, and gpt_markdown's code block throws under that, which
+        // breaks the whole chat list. The Column shrinks to its widest child.
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (imagePath != null) ...[
+              ImageAttachmentThumbnail(path: imagePath!, size: 200),
+              const SizedBox(height: 8),
             ],
-          ),
+            if (child != null || (content?.isNotEmpty ?? false))
+              child ??
+                  ChatMarkdownText(
+                    content!,
+                    style: const TextStyle(
+                        color: PrismRelay.ink, fontSize: 15, height: 1.5),
+                    isStreaming: isStreaming,
+                  ),
+            if (showFooter) ...[
+              const SizedBox(height: 4),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (speedLabel != null)
+                    _MetricChip(
+                      glyph: PrismGlyph.speed,
+                      label: speedLabel!,
+                    ),
+                  if (timeLabel != null)
+                    _MetricChip(
+                      glyph: PrismGlyph.clock,
+                      label: timeLabel!,
+                    ),
+                  if (onCopy != null)
+                    _ActionIcon(
+                      icon: PrismGlyph.copy,
+                      tooltip: 'Copy message',
+                      onPressed: onCopy!,
+                    ),
+                  if (onReadAloud != null)
+                    _ActionIcon(
+                      icon: isPaused
+                          ? PrismGlyph.play
+                          : isSpeaking
+                              ? PrismGlyph.pause
+                              : PrismGlyph.audio,
+                      tooltip: isPaused
+                          ? 'Resume reading'
+                          : isSpeaking
+                              ? 'Pause reading'
+                              : 'Read aloud',
+                      onPressed: onReadAloud!,
+                    ),
+                  if (onStopReadAloud != null)
+                    _ActionIcon(
+                      icon: PrismGlyph.stop,
+                      tooltip: 'Stop reading',
+                      onPressed: onStopReadAloud!,
+                    ),
+                ],
+              ),
+            ],
+          ],
         ),
       ),
     );

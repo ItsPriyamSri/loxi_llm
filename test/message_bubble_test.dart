@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -176,6 +177,40 @@ void main() {
     expect(find.text('**stars**', findRichText: true), findsNothing);
     expect(find.textContaining('stars', findRichText: true), findsOneWidget);
   });
+
+  // A fence right under a text line is drawn inline by gpt_markdown. Under
+  // the old IntrinsicWidth wrapper its code block threw a RenderFlex error,
+  // which broke the chat list and showed the red `_elements.contains` screen.
+  for (final reply in [
+    'Run this:\n```',
+    'Run this:\n```bash\nnpm i',
+    'Run this:\n```bash\nnpm i\n```',
+    '1. Install:\n\n   ```bash\n   npm i',
+  ]) {
+    testWidgets('code fence under a text line lays out: ${jsonEncode(reply)}',
+        (tester) async {
+      for (final isStreaming in [true, false]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ListView(
+                children: [
+                  MessageBubble(
+                    content: reply,
+                    isUser: false,
+                    isStreaming: isStreaming,
+                    onCopy: () {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
 
   testWidgets('read-aloud shows pause while speaking and play while paused',
       (tester) async {
